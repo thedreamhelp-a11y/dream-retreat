@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관리자 · 드림교회 수련회</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans KR',sans-serif;background:#f0f2f8;color:#1a1a1a;min-height:100vh;}
+
+  /* 로그인 화면 */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .login-box{background:white;border-radius:24px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 8px 40px rgba(0,0,0,0.10);}
+  .login-logo{text-align:center;margin-bottom:28px;}
+  .login-logo .icon{font-size:48px;}
+  .login-logo h1{font-size:20px;font-weight:700;margin-top:10px;}
+  .login-logo p{font-size:13px;color:#888;margin-top:4px;}
+  .login-label{font-size:12px;font-weight:600;color:#555;margin-bottom:6px;display:block;}
+  .login-input{width:100%;background:#f5f6fa;border:1.5px solid #e8eaf0;border-radius:12px;padding:12px 14px;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:#1a1a1a;margin-bottom:14px;transition:border-color 0.2s;}
+  .login-input:focus{outline:none;border-color:#667eea;background:white;}
+  .login-btn{width:100%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:600;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:opacity 0.2s;box-shadow:0 4px 14px rgba(102,126,234,0.3);}
+  .login-btn:hover{opacity:0.9;}
+  .login-err{color:#e03030;font-size:12px;margin-top:8px;text-align:center;display:none;}
+
+  /* 관리자 대시보드 */
+  .admin-wrap{display:none;min-height:100vh;}
+
+  .admin-header{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;}
+  .admin-header h1{font-size:18px;font-weight:700;}
+  .admin-header .meta{font-size:12px;opacity:0.75;margin-top:2px;}
+  .logout-btn{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:white;border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+
+  .admin-body{max-width:900px;margin:0 auto;padding:24px 20px;}
+
+  /* 통계 */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+  .stat-card{background:white;border-radius:16px;padding:18px 20px;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+  .stat-num{font-size:28px;font-weight:700;color:#667eea;}
+  .stat-label{font-size:12px;color:#888;margin-top:4px;}
+
+  /* 필터 탭 */
+  .filter-tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .ftab{padding:8px 16px;border-radius:20px;border:1.5px solid #e0e3ef;background:white;font-size:12px;font-weight:500;color:#888;cursor:pointer;transition:all 0.2s;}
+  .ftab.active{background:#667eea;color:white;border-color:transparent;}
+
+  /* 게시물 리스트 */
+  .post-list{display:flex;flex-direction:column;gap:12px;}
+
+  .post-item{background:white;border-radius:16px;padding:16px 18px;box-shadow:0 2px 12px rgba(0,0,0,0.05);display:flex;gap:14px;align-items:flex-start;transition:box-shadow 0.2s;}
+  .post-item:hover{box-shadow:0 4px 20px rgba(0,0,0,0.09);}
+  .post-item.hidden{opacity:0.5;}
+
+  .post-photo{width:72px;height:72px;border-radius:12px;object-fit:cover;flex-shrink:0;}
+  .post-no-photo{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#f0f2ff,#e0e5ff);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+
+  .post-info{flex:1;min-width:0;}
+  .post-name{font-size:13px;font-weight:700;margin-bottom:4px;}
+  .post-text{font-size:12px;color:#555;line-height:1.6;margin-bottom:6px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .post-meta{display:flex;align-items:center;gap:10px;font-size:11px;color:#aaa;}
+  .post-meta .badge{padding:2px 8px;border-radius:10px;font-weight:600;}
+  .badge-ok{background:#e8fff0;color:#22a45d;}
+  .badge-pending{background:#fff8e8;color:#e08c00;}
+  .badge-hidden{background:#ffe8e8;color:#e03030;}
+
+  .post-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+  .act-btn{padding:7px 14px;border-radius:10px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all 0.2s;white-space:nowrap;}
+  .btn-del{background:#ffe8e8;color:#e03030;}
+  .btn-del:hover{background:#e03030;color:white;}
+  .btn-hide{background:#fff3e8;color:#e07030;}
+  .btn-hide:hover{background:#e07030;color:white;}
+  .btn-show{background:#e8f5ff;color:#3070e0;}
+  .btn-show:hover{background:#3070e0;color:white;}
+
+  /* 댓글 */
+  .post-comments{margin-top:6px;}
+  .post-comment{font-size:11px;color:#888;margin-bottom:2px;}
+  .post-comment .cn{font-weight:600;color:#555;}
+  .del-comment{background:none;border:none;color:#e03030;font-size:10px;cursor:pointer;margin-left:6px;}
+
+  /* 확인 모달 */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:white;border-radius:20px;padding:28px;width:100%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,0.2);text-align:center;}
+  .modal-icon{font-size:40px;margin-bottom:12px;}
+  .modal h3{font-size:16px;font-weight:700;margin-bottom:6px;}
+  .modal p{font-size:13px;color:#888;margin-bottom:20px;line-height:1.6;}
+  .modal-btns{display:flex;gap:8px;}
+  .modal-cancel{flex:1;background:#f5f5f5;border:none;border-radius:10px;padding:12px;font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+  .modal-confirm{flex:1;background:#e03030;color:white;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+
+  /* 토스트 */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:white;padding:11px 22px;border-radius:30px;font-size:13px;font-weight:500;opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .empty{text-align:center;padding:48px;color:#bbb;font-size:14px;}
+</style>
+</head>
+<body>
+
+<!-- 로그인 화면 -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">🔐</div>
+      <h1>관리자 로그인</h1>
+      <p>드림교회 수련회 관리자 전용</p>
+    </div>
+    <label class="login-label">이메일</label>
+    <input class="login-input" type="email" id="emailInput" placeholder="admin@dreamchurch.kr" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="login-label">비밀번호</label>
+    <input class="login-input" type="password" id="pwInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">로그인</button>
+    <div class="login-err" id="loginErr">이메일 또는 비밀번호가 올바르지 않아요</div>
+  </div>
+</div>
+
+<!-- 관리자 대시보드 -->
+<div class="admin-wrap" id="adminWrap">
+  <div class="admin-header">
+    <div>
+      <h1>🛡️ 관리자 대시보드</h1>
+      <div class="meta">드림교회 70주년 전교인 수련회</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+  </div>
+
+  <div class="admin-body">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">전체 게시물</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statLikes">0</div>
+        <div class="stat-label">총 좋아요</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statComments">0</div>
+        <div class="stat-label">총 댓글</div>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <div class="ftab active" onclick="filterPosts('all',this)">전체</div>
+      <div class="ftab" onclick="filterPosts('photo',this)">📷 사진 있음</div>
+      <div class="ftab" onclick="filterPosts('text',this)">💬 글만</div>
+      <div class="ftab" onclick="filterPosts('hidden',this)">🚫 숨김</div>
+    </div>
+
+    <div class="post-list" id="postList">
+      <div class="empty">게시물을 불러오는 중...</div>
+    </div>
+  </div>
+</div>
+
+<!-- 삭제 확인 모달 -->
+<div class="modal-overlay" id="delModal">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <h3>게시물 삭제</h3>
+    <p>이 게시물을 삭제하면<br>복구할 수 없어요. 정말 삭제할까요?</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeDelModal()">취소</button>
+      <button class="modal-confirm" onclick="confirmDelete()">삭제하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, deleteDoc, updateDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey:"AIzaSyB9blhqqItxvPZF3OtZnL76LcR0cr0wRg4",
+  authDomain:"dream-church-retreat.firebaseapp.com",
+  projectId:"dream-church-retreat",
+  storageBucket:"dream-church-retreat.firebasestorage.app",
+  messagingSenderId:"588177707640",
+  appId:"1:588177707640:web:7429f03a6098e024a4138d"
+});
+
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let allPosts = [];
+let currentFilter = 'all';
+let pendingDeleteId = null;
+
+// 인증 상태 감지
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById('loginWrap').style.display='none';
+    document.getElementById('adminWrap').style.display='block';
+    startListening();
+  } else {
+    document.getElementById('loginWrap').style.display='flex';
+    document.getElementById('adminWrap').style.display='none';
+  }
+});
+
+// 로그인
+window.doLogin = async () => {
+  const email = document.getElementById('emailInput').value.trim();
+  const pw = document.getElementById('pwInput').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display='none';
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+  } catch(e) {
+    errEl.style.display='block';
+  }
+};
+
+// 로그아웃
+window.doLogout = async () => {
+  await signOut(auth);
+};
+
+// 실시간 게시물 구독
+function startListening(){
+  const q = query(collection(db,'posts'), orderBy('createdAt','desc'));
+  onSnapshot(q, snap=>{
+    allPosts = snap.docs.map(d=>({id:d.id,...d.data()}));
+    updateStats();
+    renderPosts();
+  });
+}
+
+function updateStats(){
+  document.getElementById('statTotal').textContent = allPosts.length;
+  document.getElementById('statLikes').textContent = allPosts.reduce((s,p)=>s+(p.likes||0),0).toLocaleString();
+  document.getElementById('statComments').textContent = allPosts.reduce((s,p)=>s+(p.comments?.length||0),0).toLocaleString();
+}
+
+function ago(ts){
+  if(!ts) return '방금 전';
+  const d=Math.floor((Date.now()-ts.toMillis())/1000);
+  if(d<60) return '방금 전';
+  if(d<3600) return Math.floor(d/60)+'분 전';
+  if(d<86400) return Math.floor(d/3600)+'시간 전';
+  const date=ts.toDate();
+  return `${date.getMonth()+1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2,'0')}`;
+}
+
+function renderPosts(){
+  const list = document.getElementById('postList');
+  let posts = [...allPosts];
+
+  if(currentFilter==='photo') posts=posts.filter(p=>p.imageUrl);
+  if(currentFilter==='text') posts=posts.filter(p=>!p.imageUrl);
+  if(currentFilter==='hidden') posts=posts.filter(p=>p.approved===false);
+
+  if(posts.length===0){ list.innerHTML='<div class="empty">게시물이 없어요</div>'; return; }
+
+  list.innerHTML = posts.map(p=>{
+    const isHidden = p.approved===false;
+    const comments = p.comments||[];
+    const commentsHtml = comments.map((c,i)=>`
+      <div class="post-comment">
+        <span class="cn">${c.name}</span> ${c.text}
+        <button class="del-comment" onclick="deleteComment('${p.id}',${i})">삭제</button>
+      </div>`).join('');
+
+    return `
+      <div class="post-item${isHidden?' hidden':''}" data-id="${p.id}">
+        ${p.imageUrl
+          ? `<img class="post-photo" src="${p.imageUrl}" alt="">`
+          : `<div class="post-no-photo">💬</div>`}
+        <div class="post-info">
+          <div class="post-name">
+            ${p.name||'익명'}
+            <span class="badge ${isHidden?'badge-hidden':'badge-ok'}">${isHidden?'숨김':'공개'}</span>
+          </div>
+          <div class="post-text">${p.text||''}</div>
+          <div class="post-meta">
+            <span>♥ ${p.likes||0}</span>
+            <span>💬 ${comments.length}</span>
+            <span>${ago(p.createdAt)}</span>
+          </div>
+          ${commentsHtml ? `<div class="post-comments">${commentsHtml}</div>` : ''}
+        </div>
+        <div class="post-actions">
+          ${isHidden
+            ? `<button class="act-btn btn-show" onclick="toggleHide('${p.id}',false)">공개</button>`
+            : `<button class="act-btn btn-hide" onclick="toggleHide('${p.id}',true)">숨기기</button>`}
+          <button class="act-btn btn-del" onclick="openDelModal('${p.id}')">삭제</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// 필터
+window.filterPosts = (filter, el) => {
+  currentFilter = filter;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderPosts();
+};
+
+// 숨기기/공개
+window.toggleHide = async (id, hide) => {
+  try {
+    await updateDoc(doc(db,'posts',id), {approved: !hide});
+    showToast(hide ? '🚫 게시물을 숨겼어요' : '✅ 게시물을 공개했어요');
+  } catch(e) { showToast('오류가 발생했어요'); }
+};
+
+// 삭제 모달
+window.openDelModal = (id) => {
+  pendingDeleteId = id;
+  document.getElementById('delModal').classList.add('show');
+};
+window.closeDelModal = () => {
+  pendingDeleteId = null;
+  document.getElementById('delModal').classList.remove('show');
+};
+window.confirmDelete = async () => {
+  if (!pendingDeleteId) return;
+  try {
+    await deleteDoc(doc(db,'posts',pendingDeleteId));
+    showToast('🗑️ 게시물을 삭제했어요');
+    closeDelModal();
+  } catch(e) { showToast('삭제 실패'); }
+};
+
+// 댓글 삭제
+window.deleteComment = async (postId, idx) => {
+  const post = allPosts.find(p=>p.id===postId);
+  if(!post) return;
+  const comments = [...(post.comments||[])];
+  comments.splice(idx,1);
+  try {
+    await updateDoc(doc(db,'posts',postId),{comments});
+    showToast('댓글을 삭제했어요');
+  } catch(e){ showToast('오류가 발생했어요'); }
+};
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>은혜 나눔 올리기 · 드림교회 수련회</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;font-family:'Noto Sans KR',sans-serif;background:#f7f8fc;color:#1a1a1a;}
+
+  /* 상단 헤더 */
+  .top-bar{
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    padding:20px 20px 24px;
+    text-align:center; color:white;
+    position:relative;
+  }
+  .top-bar .logo{font-family:'Dancing Script',cursive;font-size:28px;font-weight:700;opacity:0.95;}
+  .top-bar .sub{font-size:12px;opacity:0.75;margin-top:2px;letter-spacing:2px;}
+
+  .container{max-width:480px;margin:0 auto;padding:20px 16px 40px;}
+
+  /* 탭 */
+  .tabs{display:flex;gap:8px;margin-bottom:20px;}
+  .tab{flex:1;padding:11px;border-radius:12px;border:1.5px solid #e0e3ef;background:white;font-size:13px;font-weight:500;color:#888;cursor:pointer;text-align:center;transition:all 0.2s;}
+  .tab.active{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-color:transparent;box-shadow:0 4px 14px rgba(102,126,234,0.3);}
+
+  /* 업로드 섹션 */
+  .section{display:none;}
+  .section.show{display:block;}
+
+  .card-box{background:white;border-radius:18px;padding:20px;box-shadow:0 2px 16px rgba(0,0,0,0.06);}
+
+  .field-label{font-size:12px;font-weight:600;color:#555;margin-bottom:6px;display:block;}
+
+  input[type=text], textarea{
+    width:100%;background:#f7f8fc;border:1.5px solid #e8eaf0;
+    border-radius:12px;padding:12px 14px;
+    font-family:'Noto Sans KR',sans-serif;font-size:14px;color:#1a1a1a;
+    margin-bottom:14px;resize:none;transition:border-color 0.2s;
+  }
+  input:focus, textarea:focus{outline:none;border-color:#667eea;background:white;}
+  textarea{height:100px;}
+
+  /* 사진 업로드 */
+  .photo-area{
+    border:2px dashed #d0d4e8;border-radius:14px;
+    padding:24px;text-align:center;cursor:pointer;
+    background:#f9faff;transition:all 0.2s;margin-bottom:14px;
+    position:relative;overflow:hidden;
+  }
+  .photo-area:hover{border-color:#667eea;background:#f0f2ff;}
+  .photo-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .photo-area .icon{font-size:32px;margin-bottom:8px;}
+  .photo-area .text{font-size:13px;color:#888;}
+  .photo-area .text b{color:#667eea;}
+
+  #preview{width:100%;border-radius:12px;display:none;margin-bottom:14px;max-height:280px;object-fit:cover;}
+
+  /* 제출 버튼 */
+  .btn-submit{
+    width:100%;background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;border:none;border-radius:14px;padding:15px;
+    font-size:15px;font-weight:600;font-family:'Noto Sans KR',sans-serif;
+    cursor:pointer;transition:opacity 0.2s;
+    box-shadow:0 4px 18px rgba(102,126,234,0.35);
+  }
+  .btn-submit:hover{opacity:0.92;}
+  .btn-submit:disabled{opacity:0.5;cursor:not-allowed;}
+
+  /* 업로드 진행 */
+  .progress{height:4px;background:#e8eaf0;border-radius:2px;margin-bottom:14px;display:none;}
+  .progress-bar{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:2px;width:0;transition:width 0.3s;}
+
+  /* 피드 (참여자용 간단 피드) */
+  .feed-list{display:flex;flex-direction:column;gap:14px;}
+
+  .feed-card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.06);}
+
+  .fc-header{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;}
+  .fc-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:white;flex-shrink:0;}
+  .fc-name{font-size:13px;font-weight:600;flex:1;}
+  .fc-loc{font-size:10px;color:#aaa;margin-top:1px;}
+  .fc-time{font-size:10px;color:#bbb;}
+
+  .fc-photo{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;}
+
+  .fc-actions{display:flex;align-items:center;padding:10px 14px 6px;gap:12px;font-size:20px;}
+  .fc-like{cursor:pointer;color:#ccc;transition:transform 0.15s;user-select:none;}
+  .fc-like.liked{color:#ed4956;}
+  .fc-like:active{transform:scale(1.3);}
+  .fc-bm{margin-left:auto;font-size:18px;}
+
+  .fc-likes{padding:0 14px 5px;font-size:12px;font-weight:600;}
+  .fc-caption{padding:0 14px 6px;font-size:12.5px;line-height:1.65;color:#555;word-break:keep-all;}
+  .fc-cap-name{font-weight:600;color:#1a1a1a;}
+  .fc-quote{font-size:13px;line-height:1.8;color:#333;padding:12px 14px;background:#f7f8ff;border-left:3px solid #667eea;margin:4px 10px 8px;border-radius:0 8px 8px 0;}
+
+  /* 댓글 */
+  .fc-comments{padding:0 14px 8px;}
+  .fc-comment{font-size:11.5px;color:#555;line-height:1.55;margin-bottom:3px;}
+  .fc-comment .cn{font-weight:600;color:#1a1a1a;}
+  .fc-more-comments{font-size:11px;color:#aaa;margin-bottom:4px;cursor:pointer;}
+
+  .comment-form{display:flex;align-items:center;gap:8px;padding:8px 14px 12px;border-top:1px solid #f0f0f0;margin-top:4px;}
+  .comment-input{flex:1;background:#f5f6fa;border:none;border-radius:20px;padding:8px 14px;font-size:12px;font-family:'Noto Sans KR',sans-serif;color:#333;outline:none;}
+  .comment-btn{background:none;border:none;color:#667eea;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+
+  /* 토스트 */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:white;padding:11px 22px;border-radius:30px;font-size:13px;font-weight:500;opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* 성공 화면 */
+  .success-screen{display:none;text-align:center;padding:40px 20px;}
+  .success-screen.show{display:block;}
+  .success-icon{font-size:64px;margin-bottom:16px;}
+  .success-title{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:8px;}
+  .success-sub{font-size:14px;color:#888;line-height:1.6;margin-bottom:28px;}
+  .btn-again{background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:14px;padding:14px 32px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">Dream Church</div>
+  <div class="sub">70주년 전교인 수련회 · 은혜 나눔</div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('write')">✍️ 은혜 나눔 올리기</div>
+    <div class="tab" onclick="switchTab('feed')">📋 올라온 나눔 보기</div>
+  </div>
+
+  <!-- 작성 섹션 -->
+  <div class="section show" id="sec-write">
+    <div id="writeForm">
+      <div class="card-box">
+        <label class="field-label">이름</label>
+        <input type="text" id="nameInput" placeholder="예: 청년부 홍길동" maxlength="20">
+
+        <label class="field-label">감동 · 간증 · 한마디</label>
+        <textarea id="textInput" placeholder="오늘 받은 은혜, 감동, 간증을 나눠주세요..."></textarea>
+
+        <label class="field-label">사진 첨부 <span style="color:#aaa;font-weight:400">(선택)</span></label>
+        <div class="photo-area" id="photoArea">
+          <input type="file" id="photoInput" accept="image/*" onchange="previewPhoto(this)">
+          <div class="icon">📷</div>
+          <div class="text">탭하여 사진 선택<br><b>또는 카메라로 찍기</b></div>
+        </div>
+        <img id="preview" alt="미리보기">
+
+        <div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+        <button class="btn-submit" id="submitBtn" onclick="submitPost()">전광판에 올리기 🙌</button>
+      </div>
+    </div>
+
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">전광판에 올라갔어요!</div>
+      <div class="success-sub">잠시 후 전광판에서<br>확인하실 수 있어요 😊</div>
+      <button class="btn-again" onclick="resetForm()">또 올리기</button>
+    </div>
+  </div>
+
+  <!-- 피드 섹션 -->
+  <div class="section" id="sec-feed">
+    <div class="feed-list" id="feedList">
+      <div style="text-align:center;padding:40px;color:#aaa;font-size:13px;">불러오는 중...</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 수정 모달 -->
+<div class="modal-overlay" id="editModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);backdrop-filter:blur(10px);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:white;border-radius:22px;padding:28px;width:100%;max-width:380px;box-shadow:0 30px 80px rgba(0,0,0,0.2);">
+    <div style="font-size:16px;font-weight:700;color:#1a1a1a;margin-bottom:16px;">✏️ 게시물 수정</div>
+    <textarea id="editTextInput" style="width:100%;background:#fafafa;border:1px solid #efefef;border-radius:10px;padding:11px 13px;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:#1a1a1a;margin-bottom:14px;resize:none;height:100px;outline:none;"></textarea>
+    <div style="display:flex;gap:8px;">
+      <button onclick="closeEditModal()" style="background:#f5f5f5;color:#999;border:none;border-radius:10px;padding:12px 18px;font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">취소</button>
+      <button onclick="saveEdit()" style="flex:1;background:#667eea;color:white;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">수정 완료</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, increment, arrayUnion, limit }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey:"AIzaSyB9blhqqItxvPZF3OtZnL76LcR0cr0wRg4",
+  authDomain:"dream-church-retreat.firebaseapp.com",
+  projectId:"dream-church-retreat",
+  storageBucket:"dream-church-retreat.firebasestorage.app",
+  messagingSenderId:"588177707640",
+  appId:"1:588177707640:web:7429f03a6098e024a4138d"
+});
+const db = getFirestore(app);
+
+const CLOUDINARY_CLOUD = 'dvbej4ttu';
+const CLOUDINARY_PRESET = 'yfuva0kd';
+
+const GRADS = [
+  'linear-gradient(135deg,#f09433,#e6683c,#dc2743)',
+  'linear-gradient(135deg,#4facfe,#00f2fe)',
+  'linear-gradient(135deg,#43e97b,#38f9d7)',
+  'linear-gradient(135deg,#fa709a,#fee140)',
+  'linear-gradient(135deg,#a18cd1,#fbc2eb)',
+  'linear-gradient(135deg,#667eea,#764ba2)',
+];
+
+let selectedFile = null;
+let gradIdx = 0;
+const liked = new Set(JSON.parse(localStorage.getItem('liked')||'[]'));
+
+// 사진 미리보기
+window.previewPhoto = (input) => {
+  selectedFile = input.files[0];
+  if (!selectedFile) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const prev = document.getElementById('preview');
+    prev.src = e.target.result;
+    prev.style.display = 'block';
+    document.getElementById('photoArea').style.display = 'none';
+  };
+  reader.readAsDataURL(selectedFile);
+};
+
+// Cloudinary 업로드
+async function uploadImage(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', CLOUDINARY_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, {method:'POST',body:fd});
+  const data = await res.json();
+  return data.secure_url;
+}
+
+// 게시물 제출
+window.submitPost = async () => {
+  const name = document.getElementById('nameInput').value.trim();
+  const text = document.getElementById('textInput').value.trim();
+  if (!name) { showToast('이름을 입력해주세요'); return; }
+  if (!text) { showToast('내용을 입력해주세요'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '올리는 중...';
+
+  let imageUrl = null;
+
+  if (selectedFile) {
+    const prog = document.getElementById('progress');
+    const bar = document.getElementById('progressBar');
+    prog.style.display = 'block';
+    bar.style.width = '30%';
+    try {
+      imageUrl = await uploadImage(selectedFile);
+      bar.style.width = '100%';
+      await new Promise(r=>setTimeout(r,300));
+    } catch(e) {
+      showToast('사진 업로드 실패. 다시 시도해주세요');
+      btn.disabled=false; btn.textContent='전광판에 올리기 🙌';
+      prog.style.display='none'; return;
+    }
+  }
+
+  try {
+    await addDoc(collection(db,'posts'), {
+      name, text,
+      imageUrl: imageUrl || null,
+      location: '드림교회 수련회',
+      likes: 0,
+      comments: [],
+      approved: true,
+      createdAt: serverTimestamp()
+    });
+
+    document.getElementById('writeForm').style.display = 'none';
+    document.getElementById('successScreen').classList.add('show');
+  } catch(e) {
+    showToast('오류가 발생했어요. 다시 시도해주세요');
+    btn.disabled=false; btn.textContent='전광판에 올리기 🙌';
+  }
+};
+
+window.resetForm = () => {
+  document.getElementById('nameInput').value = '';
+  document.getElementById('textInput').value = '';
+  document.getElementById('preview').style.display = 'none';
+  document.getElementById('photoArea').style.display = 'block';
+  document.getElementById('photoInput').value = '';
+  document.getElementById('progress').style.display = 'none';
+  document.getElementById('progressBar').style.width = '0';
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('submitBtn').textContent = '전광판에 올리기 🙌';
+  document.getElementById('writeForm').style.display = 'block';
+  document.getElementById('successScreen').classList.remove('show');
+  selectedFile = null;
+};
+
+// 탭 전환
+window.switchTab = (tab) => {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active', (tab==='write'&&i===0)||(tab==='feed'&&i===1));
+  });
+  document.getElementById('sec-write').classList.toggle('show', tab==='write');
+  document.getElementById('sec-feed').classList.toggle('show', tab==='feed');
+};
+
+// 피드 구독
+function ago(ts){
+  if(!ts) return '방금 전';
+  const d=Math.floor((Date.now()-ts.toMillis())/1000);
+  if(d<60) return '방금 전';
+  if(d<3600) return Math.floor(d/60)+'분 전';
+  if(d<86400) return Math.floor(d/3600)+'시간 전';
+  return Math.floor(d/86400)+'일 전';
+}
+
+function initial(name){ const m=(name||'익').match(/[가-힣]{1}([가-힣])/); return m?m[1]:(name||'?').charAt(0); }
+
+const feedList = document.getElementById('feedList');
+const knownIds = new Set();
+
+const q = query(collection(db,'posts'), orderBy('createdAt','desc'), limit(30));
+onSnapshot(q, snap=>{
+  snap.docChanges().forEach(ch=>{
+    if(ch.type==='added'){
+      const data = ch.doc.data();
+      if(data.approved===false) return;
+      if(knownIds.has(ch.doc.id)) return;
+      knownIds.add(ch.doc.id);
+
+      // 첫 로딩 메시지 제거
+      if(feedList.querySelector('[style*="불러오는 중"]')) feedList.innerHTML='';
+
+      const g = GRADS[gradIdx%GRADS.length]; gradIdx++;
+      const lk = liked.has(ch.doc.id);
+      const comments = data.comments||[];
+
+      const card = document.createElement('div');
+      card.className='feed-card'; card.dataset.id=ch.doc.id;
+
+      let h=`
+        <div class="fc-header">
+          <div class="fc-avatar" style="background:${g}">${initial(data.name)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="fc-name">${data.name||'익명'}</div>
+            <div class="fc-loc">📍 ${data.location||'드림교회 수련회'}</div>
+          </div>
+          <div class="fc-time">${ago(data.createdAt)}</div>
+        </div>`;
+
+      if(data.imageUrl) h+=`<img class="fc-photo" src="${data.imageUrl}" alt="">`;
+
+      h+=`
+        <div class="fc-actions">
+          <span class="fc-like${lk?' liked':''}" data-id="${ch.doc.id}">♥</span>
+          <span style="cursor:pointer">💬</span>
+          <span class="fc-bm">🔖</span>
+        </div>
+        <div class="fc-likes" id="fc-lk-${ch.doc.id}">좋아요 ${(data.likes||0).toLocaleString()}개</div>`;
+
+      if(data.imageUrl){
+        h+=`<div class="fc-caption"><span class="fc-cap-name">${data.name||'익명'}</span> ${data.text||''}</div>`;
+      } else {
+        h+=`<div class="fc-quote">${data.text||''}</div>`;
+      }
+
+      if(comments.length>0){
+        h+=`<div class="fc-comments" id="fc-cm-${ch.doc.id}">`;
+        if(comments.length>2) h+=`<div class="fc-more-comments">댓글 ${comments.length}개 모두 보기</div>`;
+        comments.slice(-2).forEach(c=>{
+          h+=`<div class="fc-comment"><span class="cn">${c.name}</span> ${c.text}</div>`;
+        });
+        h+=`</div>`;
+      } else {
+        h+=`<div class="fc-comments" id="fc-cm-${ch.doc.id}"></div>`;
+      }
+
+      h+=`
+        <div class="comment-form">
+          <input class="comment-input" placeholder="댓글 달기..." id="ci-${ch.doc.id}" maxlength="80">
+          <button class="comment-btn" onclick="postComment('${ch.doc.id}')">게시</button>
+        </div>`;
+
+      card.innerHTML=h;
+
+      // 좋아요
+      card.querySelector('.fc-like').addEventListener('click', async function(){
+        const isLiked=liked.has(ch.doc.id);
+        if(isLiked){liked.delete(ch.doc.id);this.classList.remove('liked');}
+        else{liked.add(ch.doc.id);this.classList.add('liked');}
+        localStorage.setItem('liked',JSON.stringify([...liked]));
+        try{ await updateDoc(doc(db,'posts',ch.doc.id),{likes:increment(isLiked?-1:1)}); }catch(e){}
+      });
+
+      feedList.insertBefore(card, feedList.firstChild);
+    }
+
+    if(ch.type==='modified'){
+      const data=ch.doc.data();
+      const lkEl=document.getElementById('fc-lk-'+ch.doc.id);
+      if(lkEl) lkEl.textContent=`좋아요 ${(data.likes||0).toLocaleString()}개`;
+      if(data.comments){
+        const cmEl=document.getElementById('fc-cm-'+ch.doc.id);
+        if(cmEl){
+          cmEl.innerHTML=(data.comments.length>2?`<div class="fc-more-comments">댓글 ${data.comments.length}개 모두 보기</div>`:'')+
+            data.comments.slice(-2).map(c=>`<div class="fc-comment"><span class="cn">${c.name}</span> ${c.text}</div>`).join('');
+        }
+      }
+    }
+
+    if(ch.type==='removed'){
+      const card=document.querySelector(`[data-id="${ch.doc.id}"]`);
+      if(card) card.remove();
+    }
+  });
+});
+
+// 댓글 달기
+window.postComment = async (postId) => {
+  const nameEl=document.getElementById('nameInput');
+  const commenterName=nameEl.value.trim()||'익명';
+  const input=document.getElementById('ci-'+postId);
+  const text=input.value.trim();
+  if(!text){showToast('댓글을 입력해주세요');return;}
+  input.value='';
+  try{
+    await updateDoc(doc(db,'posts',postId),{
+      comments: arrayUnion({name:commenterName, text, time:new Date().toISOString()})
+    });
+  }catch(e){showToast('댓글 등록 실패');}
+};
+
+let editingId = null;
+
+window.editPost = (id, text) => {
+  editingId = id;
+  document.getElementById('editTextInput').value = text;
+  document.getElementById('editModal').style.display = 'flex';
+};
+
+window.closeEditModal = () => {
+  editingId = null;
+  document.getElementById('editModal').style.display = 'none';
+};
+
+window.saveEdit = async () => {
+  const text = document.getElementById('editTextInput').value.trim();
+  if(!text){ showToast('내용을 입력해주세요'); return; }
+  try{
+    await updateDoc(doc(db,'posts',editingId), {text});
+    closeEditModal();
+    showToast('✅ 수정됐어요!');
+  } catch(e){ showToast('수정 실패'); }
+};
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
